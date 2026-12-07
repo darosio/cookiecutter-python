@@ -110,6 +110,14 @@ bump:  ## Bumps version, updates changelog, commits and tags.
 	fi; \
 	CURRENT=$$($(UV) version --short); \
 	NEXT_VERSION=$$(git cliff --bumped-version); \
+	if ! printf '%s' "$$CURRENT" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$$'; then \
+		echo "Error: pyproject.toml's version is '$$CURRENT', which I cannot compare." >&2; \
+		exit 1; \
+	fi; \
+	if ! printf '%s' "$$NEXT_VERSION" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+$$'; then \
+		echo "Error: git cliff answered '$$NEXT_VERSION', which is not a vX.Y.Z tag." >&2; \
+		exit 1; \
+	fi; \
 	if ! $(PYTHON) -c 'import sys; key = lambda v: tuple(int(p) for p in v.lstrip("v").split("-")[0].split(".")); sys.exit(0 if key(sys.argv[2]) > key(sys.argv[1]) else 1)' "$$CURRENT" "$$NEXT_VERSION"; then \
 		echo "Error: git cliff proposes $$NEXT_VERSION, which is not newer than $$CURRENT." >&2; \
 		echo "That usually means the newest tag is not reachable from this branch, so" >&2; \

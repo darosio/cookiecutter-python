@@ -90,7 +90,7 @@ jobs:
           fi
           export GH_TOKEN
 
-          if gh pr view "$BRANCH" --json state -q .state 2>/dev/null | grep -q "OPEN"; then
+          if grep -q "OPEN" < <(gh pr view "$BRANCH" --json state -q .state 2>/dev/null); then
             echo "PR already exists, updated branch."
           else
             gh label create "update-template" --color "0075ca" --description "Template update via Cruft" --force
